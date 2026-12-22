@@ -1,0 +1,18 @@
+{
+  "name": "kurone-ko-fintual-portfolio",
+  "version": "1.0.0",
+  "description": "Portfolio class with a rebalance method (Fintual technical challenge).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "example": "tsx examples/rebalance.ts"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
