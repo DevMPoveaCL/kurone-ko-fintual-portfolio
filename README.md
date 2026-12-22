@@ -99,7 +99,7 @@ docs/llm-conversations/ The full LLM conversation used to build this
 
 ## How this was built (and the LLM conversation)
 
-I build with an AI-native workflow: I direct a coding agent with requirements, decisions and acceptance criteria, and I validate the result with tests. The challenge allows LLMs as long as the conversations are shared, so the complete session is in [`docs/llm-conversations/`](docs/llm-conversations/).
+I build with an AI-native workflow: I direct a coding agent with requirements, decisions and acceptance criteria, and I validate the result with tests. The challenge allows LLMs as long as the conversations are shared, so the complete session is in [`docs/llm-conversations/`](docs/llm-conversations/). The transcript was produced from the raw agent session with [`export.mjs`](docs/llm-conversations/export.mjs). It keeps the prompts, replies, decisions and every tool call, and it leaves out the system prompt and the memory payloads, which hold unrelated personal data.
 
 The work followed this order:
 
