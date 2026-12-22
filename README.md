@@ -122,4 +122,33 @@ El orden de trabajo fue:
 Se generan automáticamente con `export.mjs --readme README.md`. El detalle por prompt y por herramienta está al final del transcript.
 
 <!-- session-metrics:start -->
+
+| Métrica | Valor |
+| --- | --- |
+| Modelo | claude-opus-5-5 |
+| Duración total de la sesión | 36 min 30 s (incluye el tiempo humano de lectura y respuesta) |
+| Tiempo activo del modelo | 9 min 53 s |
+| Prompts del usuario | 3 |
+| Respuestas del modelo | 51 |
+| Llamadas a herramientas | 68 |
+| Tokens de entrada (sin caché) | 104 |
+| Tokens de salida | 63.578 |
+| Tokens leídos de caché | 5.099.777 |
+| Tokens escritos en caché | 96.918 |
+| Aciertos de caché | 98,1% de la entrada |
+| Velocidad de salida | 107,3 tokens/s |
+| Costo total estimado | **US$2,7765** (entrada US$0,0004, salida US$1,2716, lectura de caché US$1,0200, escritura de caché US$0,4846) |
+
+> El costo es un **cálculo de Pi** con los precios publicados del modelo, no la factura del proveedor. La lectura de caché es alta porque cada llamada vuelve a leer el contexto completo, y por eso casi todo el costo viene del caché, que es barato.
+
+| Commit | Hora (UTC) | Desde el commit anterior (incluye tiempo humano) | Unidad de trabajo |
+| --- | --- | --- | --- |
+| `5dab9c5` | 02:42 | — | chore: initialize repository |
+| `1056392` | 02:44 | 1 min 56 s | chore: scaffold TypeScript and Vitest project |
+| `9c5a998` | 02:45 | 49 s | feat: add Portfolio with allocation-based rebalance |
+| `5daf64d` | 02:45 | 38 s | docs: explain rebalance approach and add runnable example |
+| `5bc4a71` | 02:47 | 1 min 21 s | docs: share the LLM conversation used to build the solution |
+| `fa3e618` | 03:10 | 23 min 57 s | fix: keep rebalance cash-neutral and reject conflicting Stock objects |
+| `bf980f9` | 03:13 | 2 min 20 s | docs: write comments, test names and README in didactic Spanish |
+
 <!-- session-metrics:end -->
