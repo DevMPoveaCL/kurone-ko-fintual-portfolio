@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estructura</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--border:#d1d9e0;--canvas:#f6f8fa;--link:#0969da;--page:#eef1f4;--accent:#ddf4ff;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--page)}
+body{margin:0;font-size:16px;line-height:1.5}
+a{color:var(--link);text-underline-offset:2px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.page{max-width:1440px;margin:0 auto;padding:32px clamp(12px,3vw,40px) 48px}
+.board-head{margin:0 0 24px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:0 0 4px}
+.board-head h1{font-size:28px;line-height:1.25;margin:0 0 8px;font-weight:600}
+.board-head p{margin:0;color:var(--muted);max-width:80ch}
+.layout{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.preview{flex:65 1 560px;min-width:0;max-width:100%}
+.panel{flex:35 1 320px;min-width:0;max-width:100%;background:#fff;border:1px solid var(--border);border-radius:6px;padding:24px}
+.file{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.file-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--canvas);border-bottom:1px solid var(--border);font-size:14px}
+.file-head strong{font-weight:600}
+.file-head span{color:var(--muted)}
+.md{padding:32px clamp(16px,3vw,40px);font-size:16px;line-height:1.5;word-wrap:break-word}
+.md>*:first-child{margin-top:0}
+.md h1,.md h2{font-weight:600;padding-bottom:.3em;border-bottom:1px solid var(--border);line-height:1.25}
+.md h1{font-size:2em;margin:0 0 16px}
+.md h2{font-size:1.5em;margin:24px 0 16px}
+.md h3{font-size:1.25em;font-weight:600;margin:24px 0 16px;line-height:1.25}
+.md p,.md ul,.md ol,.md table,.md pre,.md blockquote,.md details{margin:0 0 16px}
+.md ul,.md ol{padding-left:2em}
+.md li+li{margin-top:.25em}
+.md code{font-family:var(--mono);font-size:85%;padding:.2em .4em;background:#eceff2;border-radius:6px}
+.md pre{font-family:var(--mono);font-size:85%;line-height:1.45;background:var(--canvas);border-radius:6px;padding:16px;overflow:auto}
+.md pre code{padding:0;background:none;font-size:100%}
+.md table{border-collapse:collapse;display:block;width:max-content;max-width:100%;overflow:auto}
+.md th,.md td{border:1px solid var(--border);padding:6px 13px;vertical-align:top;text-align:left}
+.md th{font-weight:600}
+.md tr:nth-child(2n){background:var(--canvas)}
+.md blockquote{padding:0 1em;color:var(--muted);border-left:.25em solid var(--border)}
+.md details summary{cursor:pointer}
+.md .lnk{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.md .new{font-size:12px;font-weight:600;color:#7d4e00;background:#fff8c5;border:1px solid #d4a72c;border-radius:2em;padding:0 7px;margin-left:4px;white-space:nowrap}
+.md .callout{border:1px solid #54aeff;background:var(--accent);border-radius:6px;padding:12px 16px}
+.md .gen{border:1px dashed var(--border);border-radius:6px;padding:12px 16px 0}
+.md .gen-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.k{color:#cf222e}.s{color:#0a3069}.c{color:#59636e}.f{color:#8250df}.n{color:#0550ae}
+.panel h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.panel .lead{color:var(--muted);margin:0 0 20px}
+.panel h3{font-size:15px;font-weight:600;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--border)}
+.panel h3:first-of-type{border-top:0;padding-top:0}
+.panel p,.panel ul{margin:0 0 8px;font-size:15px}
+.panel ul{padding-left:1.25em}
+.panel li+li{margin-top:6px}
+.panel .src li{margin-top:10px}
+.url{display:block;font-family:var(--mono);font-size:13px;color:var(--fg);background:var(--canvas);border-radius:4px;padding:2px 6px;margin-top:2px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:2em;padding:0 8px;border:1px solid var(--border);color:var(--muted);margin-left:6px}
+
+.cols{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.card{background:#fff;border:1px solid var(--border);border-radius:6px;padding:24px;min-width:0;max-width:100%}
+.map{flex:40 1 420px}.mxw{flex:60 1 560px}
+.card h2{font-size:20px;font-weight:600;margin:0 0 4px}
+.card .lead{color:var(--muted);margin:0 0 16px;font-size:15px}
+.card h3{font-size:16px;font-weight:600;margin:24px 0 8px}
+.tree,.rel{list-style:none;margin:0;padding:0;font-size:14px}
+.tree li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 12px;padding:6px 0;border-top:1px solid #eaeef2}
+.tree li:first-child{border-top:0}
+.tree .lv1 .nm{padding-left:1.5em;position:relative}
+.tree .lv1 .nm::before{content:"└";position:absolute;left:.35em;color:var(--muted)}
+.tree .nm{font-family:var(--mono);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.tree .dir .nm{color:#0550ae}
+.tree .new .nm{color:#7d4e00;font-style:italic}
+.tree .new{background:#fff8c5;border-radius:4px;padding-left:6px;padding-right:6px}
+.tree .new .tag{grid-column:1;justify-self:start;color:#7d4e00;border-color:#d4a72c}
+.tree .ds{color:var(--fg)}
+.tree .new .ds{grid-column:2;grid-row:1 / span 2}
+.tree code,.rel code,.mx code{font-family:var(--mono);font-size:85%;background:#eceff2;border-radius:4px;padding:.1em .35em}
+.rel li{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:2px 8px;padding:8px 0;border-top:1px solid #eaeef2}
+.rel li:first-child{border-top:0}
+.rel .from,.rel .to{font-family:var(--mono);font-size:13px;font-weight:600}
+.rel .arrow{color:var(--muted)}
+.rel .ds{grid-column:1 / -1;color:var(--fg)}
+.mx{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+.mx caption{text-align:left;color:var(--muted);font-size:14px;margin-bottom:12px}
+.mx th,.mx td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+.mx thead th{background:var(--canvas);font-weight:600}
+.mx tbody th{font-weight:500;width:34%}
+.mx td.yes{font-weight:600}
+.mx td.out{color:#7d4e00;background:#fff8c5;font-family:var(--mono);font-size:13px}
+.mx td.no{color:var(--muted);text-align:center}
+.mx tfoot th,.mx tfoot td{background:var(--canvas);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mxscroll{overflow-x:auto}
+.read{margin-top:16px;font-size:15px}
+.read li+li{margin-top:6px}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="board-head"><p class="eyebrow">Mapa · antes de elegir una versión</p><h1>Estructura</h1><p>A la izquierda, qué hay en el repositorio y cómo se conectan sus partes. A la derecha, qué secciones tiene cada versión del README y en qué orden, para que veas las diferencias de un vistazo.</p></header>
+<div class="cols">
+<section class="card map" aria-labelledby="mapa">
+<h2 id="mapa">Mapa del repositorio</h2>
+<p class="lead">Lo que está versionado hoy, más el archivo que propone la versión 1.</p>
+<ul class="tree"><li class="lv0 dir"><span class="nm">src/</span><span class="ds">El código de la solución.</span></li><li class="lv1 file"><span class="nm">stock.ts</span><span class="ds"><code>Stock</code>: símbolo y último precio (<code>currentPrice()</code>, <code>updatePrice()</code>).</span></li><li class="lv1 file"><span class="nm">portfolio.ts</span><span class="ds"><code>Portfolio</code>: posiciones, distribución, <code>totalValue()</code> y <code>rebalance()</code>.</span></li><li class="lv0 dir"><span class="nm">test/</span><span class="ds">La evidencia de que funciona.</span></li><li class="lv1 file"><span class="nm">portfolio.test.ts</span><span class="ds">Comportamiento, casos borde y validaciones, con nombres en español.</span></li><li class="lv0 dir"><span class="nm">examples/</span><span class="ds">El ejemplo del enunciado, ejecutable.</span></li><li class="lv1 file"><span class="nm">rebalance.ts</span><span class="ds">El caso 40/60 y el mismo portafolio después de que META sube a 150.</span></li><li class="lv0 dir"><span class="nm">docs/llm-conversations/</span><span class="ds">La conversación con el LLM que pide el enunciado.</span></li><li class="lv1 file"><span class="nm">2026-12-21-portfolio-rebalance.md</span><span class="ds">Transcript de la sesión, con métricas al final.</span></li><li class="lv1 file"><span class="nm">export.mjs</span><span class="ds">Genera el transcript desde la sesión del agente y reescribe el bloque de métricas del README.</span></li><li class="lv0 new"><span class="nm">docs/decisiones.md</span><span class="tag">propuesto</span><span class="ds">Solo en la versión 1: el detalle que sale del README. Hoy no existe.</span></li><li class="lv0 dir"><span class="nm">odd/tasks/</span><span class="ds">Seguimiento del trabajo.</span></li><li class="lv1 file"><span class="nm">portfolio-rebalance.md</span><span class="ds">Specs citadas del enunciado (S1–S11), tareas y bitácora.</span></li><li class="lv0 dir"><span class="nm">design/readme-versions/</span><span class="ds">Este diseño: la estructura y las 3 versiones del README.</span></li><li class="lv0 file"><span class="nm">README.md</span><span class="ds">La portada del repositorio. Una de las 3 versiones lo reemplazará.</span></li><li class="lv0 file"><span class="nm">package.json</span><span class="ds">Scripts <code>test</code>, <code>typecheck</code> y <code>example</code>; dependencias de desarrollo.</span></li><li class="lv0 file"><span class="nm">package-lock.json</span><span class="ds">Versiones exactas de las dependencias (npm).</span></li><li class="lv0 file"><span class="nm">tsconfig.json</span><span class="ds">TypeScript estricto para <code>src</code>, <code>test</code> y <code>examples</code>.</span></li><li class="lv0 file"><span class="nm">.gitignore</span><span class="ds">Lo que no se versiona.</span></li></ul>
+<h3>Cómo se conectan</h3>
+<ul class="rel"><li><span class="from">test/portfolio.test.ts</span><span class="arrow" aria-label="hacia">→</span><span class="to">src/</span><span class="ds">importa <code>Stock</code> y <code>Portfolio</code> y prueba cada regla</span></li><li><span class="from">examples/rebalance.ts</span><span class="arrow" aria-label="hacia">→</span><span class="to">src/</span><span class="ds">usa las mismas clases para mostrar el ejemplo 40/60</span></li><li><span class="from">package.json</span><span class="arrow" aria-label="hacia">→</span><span class="to">test/ · examples/</span><span class="ds"><code>npm test</code> corre Vitest y <code>npm run example</code> corre el ejemplo con tsx</span></li><li><span class="from">export.mjs</span><span class="arrow" aria-label="hacia">→</span><span class="to">transcript + README.md</span><span class="ds">escribe el transcript y el bloque entre <code>session-metrics:start</code> y <code>session-metrics:end</code></span></li><li><span class="from">README.md</span><span class="arrow" aria-label="hacia">→</span><span class="to">odd/tasks/ · docs/</span><span class="ds">enlaza las specs, la bitácora y la conversación</span></li></ul>
+</section>
+<section class="card mxw" aria-labelledby="matriz">
+<h2 id="matriz">Secciones × versiones</h2>
+<p class="lead">Las tres versiones parten del mismo contenido: cambian el orden y lo que queda dentro del README.</p>
+<div class="mxscroll" tabindex="0" role="region" aria-label="Matriz de secciones; se desplaza en horizontal en pantallas angostas"><table class="mx">
+<caption>Secciones del README (filas) en cada versión (columnas). El número es la posición de la sección; “en N” significa que va dentro de la sección N; “→” significa que se muda a otro archivo; “—” significa que no está.</caption>
+<thead><tr><th scope="col">Sección</th><th scope="col">V1 · Revisor en 2 minutos</th><th scope="col">V2 · Narrativa</th><th scope="col">V3 · NOTES + checklist</th></tr></thead>
+<tbody><tr><th scope="row">Resultado en una línea</th><td class="yes">1</td><td class="yes">1</td><td class="yes">1</td></tr><tr><th scope="row">Cómo ejecutarlo</th><td class="yes">2</td><td class="yes">10 · atajo en 1</td><td class="yes">1 · junto al resultado</td></tr><tr><th scope="row">Ejemplo 40/60 en código</th><td class="yes">3</td><td class="yes">en 5</td><td class="yes">en 2</td></tr><tr><th scope="row">Salida de <code>npm run example</code></th><td class="yes">3</td><td class="no">— <span class="sr">no está</span></td><td class="no">— <span class="sr">no está</span></td></tr><tr><th scope="row">Decisiones clave</th><td class="yes">4 · viñetas</td><td class="yes">3 a 7 · narradas</td><td class="yes">2 · viñetas</td></tr><tr><th scope="row">Lectura del enunciado (APPL → AAPL, “Current Price”)</th><td class="out">→ docs/decisiones.md</td><td class="yes">3</td><td class="yes">en 2</td></tr><tr><th scope="row">Modelo <code>Stock</code> / <code>Portfolio</code></th><td class="yes">en 4 · una viñeta</td><td class="yes">4</td><td class="yes">en 2</td></tr><tr><th scope="row">Algoritmo: valor, no acciones (tabla de pasos)</th><td class="yes">en 4 · una viñeta</td><td class="yes">5</td><td class="yes">en 2 · una viñeta</td></tr><tr><th scope="row">Casos borde</th><td class="out">→ docs/decisiones.md</td><td class="yes">6 · tabla</td><td class="yes">en 5 · nombres de tests</td></tr><tr><th scope="row">Supuestos y trade-offs</th><td class="out">→ docs/decisiones.md</td><td class="yes">7</td><td class="yes">3</td></tr><tr><th scope="row">Auditoría y lo que corrigió</th><td class="out">→ docs/decisiones.md</td><td class="yes">8</td><td class="yes">en 2 · una viñeta</td></tr><tr><th scope="row">Fuera de alcance</th><td class="out">→ docs/decisiones.md</td><td class="yes">en 7</td><td class="yes">3</td></tr><tr><th scope="row">Qué haría con un día más (2 a fondo)</th><td class="no">— <span class="sr">no está</span></td><td class="no">— <span class="sr">no está</span></td><td class="yes">4</td></tr><tr><th scope="row">Trazabilidad S1–S6 → archivo → test</th><td class="no">— <span class="sr">no está</span></td><td class="no">— <span class="sr">no está</span></td><td class="yes">5</td></tr><tr><th scope="row">Enlaces a documentos más profundos</th><td class="yes">5</td><td class="yes">en 8 · bitácora</td><td class="no">— <span class="sr">no está</span></td></tr><tr><th scope="row">Conversación con el LLM</th><td class="yes">6</td><td class="yes">9 · con el flujo de trabajo</td><td class="yes">6</td></tr><tr><th scope="row">Métricas de la sesión (bloque generado)</th><td class="yes">en 6</td><td class="yes">en 9</td><td class="yes">en 6</td></tr></tbody>
+<tfoot><tr><th scope="row">Largo aproximado</th><td>Corto</td><td>Largo</td><td>Medio</td></tr></tfoot>
+</table></div>
+<h3>Cómo leer la matriz</h3>
+<ul class="read">
+<li><strong>V1</strong> deja en el README solo lo que se lee en dos minutos y muda el resto a <code>docs/decisiones.md</code>.</li>
+<li><strong>V2</strong> lo deja todo en el README, en el orden en que se razonó.</li>
+<li><strong>V3</strong> agrupa por las tres preguntas de NOTES y es la única con trazabilidad y próximos pasos.</li>
+<li>Las tres conservan el bloque de métricas sin cambios, porque <code>export.mjs</code> lo reescribe.</li>
+</ul>
+</section>
+</div>
+</main>
+</body>
+</html>

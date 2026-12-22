@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisor en 2 minutos</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--border:#d1d9e0;--canvas:#f6f8fa;--link:#0969da;--page:#eef1f4;--accent:#ddf4ff;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--page)}
+body{margin:0;font-size:16px;line-height:1.5}
+a{color:var(--link);text-underline-offset:2px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.page{max-width:1440px;margin:0 auto;padding:32px clamp(12px,3vw,40px) 48px}
+.board-head{margin:0 0 24px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:0 0 4px}
+.board-head h1{font-size:28px;line-height:1.25;margin:0 0 8px;font-weight:600}
+.board-head p{margin:0;color:var(--muted);max-width:80ch}
+.layout{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.preview{flex:65 1 560px;min-width:0;max-width:100%}
+.panel{flex:35 1 320px;min-width:0;max-width:100%;background:#fff;border:1px solid var(--border);border-radius:6px;padding:24px}
+.file{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.file-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--canvas);border-bottom:1px solid var(--border);font-size:14px}
+.file-head strong{font-weight:600}
+.file-head span{color:var(--muted)}
+.md{padding:32px clamp(16px,3vw,40px);font-size:16px;line-height:1.5;word-wrap:break-word}
+.md>*:first-child{margin-top:0}
+.md h1,.md h2{font-weight:600;padding-bottom:.3em;border-bottom:1px solid var(--border);line-height:1.25}
+.md h1{font-size:2em;margin:0 0 16px}
+.md h2{font-size:1.5em;margin:24px 0 16px}
+.md h3{font-size:1.25em;font-weight:600;margin:24px 0 16px;line-height:1.25}
+.md p,.md ul,.md ol,.md table,.md pre,.md blockquote,.md details{margin:0 0 16px}
+.md ul,.md ol{padding-left:2em}
+.md li+li{margin-top:.25em}
+.md code{font-family:var(--mono);font-size:85%;padding:.2em .4em;background:#eceff2;border-radius:6px}
+.md pre{font-family:var(--mono);font-size:85%;line-height:1.45;background:var(--canvas);border-radius:6px;padding:16px;overflow:auto}
+.md pre code{padding:0;background:none;font-size:100%}
+.md table{border-collapse:collapse;display:block;width:max-content;max-width:100%;overflow:auto}
+.md th,.md td{border:1px solid var(--border);padding:6px 13px;vertical-align:top;text-align:left}
+.md th{font-weight:600}
+.md tr:nth-child(2n){background:var(--canvas)}
+.md blockquote{padding:0 1em;color:var(--muted);border-left:.25em solid var(--border)}
+.md details summary{cursor:pointer}
+.md .lnk{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.md .new{font-size:12px;font-weight:600;color:#7d4e00;background:#fff8c5;border:1px solid #d4a72c;border-radius:2em;padding:0 7px;margin-left:4px;white-space:nowrap}
+.md .callout{border:1px solid #54aeff;background:var(--accent);border-radius:6px;padding:12px 16px}
+.md .gen{border:1px dashed var(--border);border-radius:6px;padding:12px 16px 0}
+.md .gen-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.k{color:#cf222e}.s{color:#0a3069}.c{color:#59636e}.f{color:#8250df}.n{color:#0550ae}
+.panel h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.panel .lead{color:var(--muted);margin:0 0 20px}
+.panel h3{font-size:15px;font-weight:600;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--border)}
+.panel h3:first-of-type{border-top:0;padding-top:0}
+.panel p,.panel ul{margin:0 0 8px;font-size:15px}
+.panel ul{padding-left:1.25em}
+.panel li+li{margin-top:6px}
+.panel .src li{margin-top:10px}
+.url{display:block;font-family:var(--mono);font-size:13px;color:var(--fg);background:var(--canvas);border-radius:4px;padding:2px 6px;margin-top:2px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:2em;padding:0 8px;border:1px solid var(--border);color:var(--muted);margin-left:6px}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="board-head"><p class="eyebrow">Versión 1 de 3 · Pirámide invertida</p><h1>Revisor en 2 minutos</h1><p>El README como portada corta: el resultado, cómo correrlo, el ejemplo con su salida y las decisiones clave. El detalle se muda a documentos enlazados.</p></header>
+<div class="layout">
+<section class="preview" aria-label="Vista previa del README">
+<article class="file"><div class="file-head"><strong>README.md</strong><span>Vista previa · los enlaces a archivos no navegan aquí</span></div><div class="md">
+<h1>Kurone-ko Fintual Portfolio</h1>
+<p class="callout"><strong>Resultado:</strong> <code>Portfolio.rebalance()</code> te dice qué acciones vender y cuáles comprar para volver a la distribución meta (por ejemplo 40% META y 60% AAPL), sin necesitar plata extra.</p>
+<p>TypeScript + Vitest. Solución al desafío técnico de Fintual.</p>
+<h2>Cómo ejecutarlo</h2>
+<pre><code>npm install
+npm test           <span class="c"># comportamiento, casos borde y validaciones</span>
+npm run typecheck  <span class="c"># TypeScript estricto</span>
+npm run example    <span class="c"># muestra el plan de rebalanceo del ejemplo 40/60</span></code></pre>
+<h2>El ejemplo del enunciado: 40% META / 60% AAPL</h2>
+<p>Tienes 10 META a 100 y 5 AAPL a 200: hoy el portafolio está 50/50 y vale 2000. La meta es META 800 y AAPL 1200.</p>
+<pre><code><span class="k">const</span> meta = <span class="k">new</span> <span class="f">Stock</span>(<span class="s">"META"</span>, <span class="n">100</span>);
+<span class="k">const</span> aapl = <span class="k">new</span> <span class="f">Stock</span>(<span class="s">"AAPL"</span>, <span class="n">200</span>);
+
+<span class="k">const</span> portfolio = <span class="k">new</span> <span class="f">Portfolio</span>(
+  [{ stock: meta, shares: <span class="n">10</span> }, { stock: aapl, shares: <span class="n">5</span> }],
+  [{ stock: meta, weight: <span class="n">0.4</span> }, { stock: aapl, weight: <span class="n">0.6</span> }],
+);
+
+portfolio.<span class="f">rebalance</span>();
+<span class="c">// [ { symbol: "META", action: "SELL", shares: 2, value: 200 },</span>
+<span class="c">//   { symbol: "AAPL", action: "BUY",  shares: 1, value: 200 } ]</span></code></pre>
+<p>Salida de <code>npm run example</code>, que además muestra cómo cambia el plan cuando META sube a 150:</p>
+<pre><code>$ npm run example
+Valor total: 2000
+┌─────────┬────────┬────────┬────────┬───────┐
+│ (index) │ symbol │ action │ shares │ value │
+├─────────┼────────┼────────┼────────┼───────┤
+│ 0       │ 'META' │ 'SELL' │ 2      │ 200   │
+│ 1       │ 'AAPL' │ 'BUY'  │ 1      │ 200   │
+└─────────┴────────┴────────┴────────┴───────┘
+
+META sube a 150 → valor total: 2500
+┌─────────┬────────┬────────┬────────┬───────┐
+│ (index) │ symbol │ action │ shares │ value │
+├─────────┼────────┼────────┼────────┼───────┤
+│ 0       │ 'META' │ 'SELL' │ 3.3333 │ 500   │
+│ 1       │ 'AAPL' │ 'BUY'  │ 2.5    │ 500   │
+└─────────┴────────┴────────┴────────┴───────┘</code></pre>
+<h2>Decisiones clave</h2>
+<ul>
+<li><strong>Se balancea por valor, no por cantidad de acciones.</strong> "40% META" es 40% de la plata.</li>
+<li><strong>El precio vive en <code>Stock</code></strong> (<code>currentPrice()</code>) y <code>rebalance()</code> lo lee al ejecutarse, así que siempre usa el último precio.</li>
+<li><strong><code>rebalance()</code> solo propone órdenes</strong>: no modifica el portafolio. Ejecutarlas es otra responsabilidad.</li>
+<li><strong>El plan es neutro en caja</strong>: lo vendido paga exactamente lo comprado. Hay un test que lo verifica.</li>
+<li><strong>Los datos inválidos se rechazan al construir</strong>: pesos que no suman 100%, símbolos repetidos o dos objetos <code>Stock</code> distintos para un mismo símbolo.</li>
+</ul>
+<h2>Para profundizar</h2>
+<ul>
+<li><span class="lnk">docs/decisiones.md</span><span class="new">archivo nuevo propuesto</span>: lectura del enunciado (APPL → AAPL), casos borde, supuestos, la auditoría y las extensiones fuera de alcance.</li>
+<li><span class="lnk">odd/tasks/portfolio-rebalance.md</span>: el enunciado citado como specs, las tareas y la bitácora.</li>
+<li><span class="lnk">test/portfolio.test.ts</span>: cada regla escrita como test, en español.</li>
+</ul>
+<h2>Conversación con el LLM</h2>
+<p>El enunciado permite usar LLMs si se comparten las conversaciones. La sesión completa está en <span class="lnk">docs/llm-conversations/</span>, generada con <span class="lnk">export.mjs</span>.</p>
+<h3 id="metricas">Métricas de la sesión</h3>
+<div class="gen">
+<p class="gen-note">Bloque generado por <code>export.mjs --readme README.md</code>. Se conserva tal cual en las tres versiones.</p>
+<p>Se generan automáticamente con <code>export.mjs --readme README.md</code>. El detalle por prompt y por herramienta está al final del transcript.</p>
+<table>
+<thead><tr><th>Métrica</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Modelo</td><td>claude-opus-5-5</td></tr>
+<tr><td>Duración total de la sesión</td><td>36 min 30 s (incluye el tiempo humano de lectura y respuesta)</td></tr>
+<tr><td>Tiempo activo del modelo</td><td>9 min 53 s</td></tr>
+<tr><td>Prompts del usuario</td><td>3</td></tr>
+<tr><td>Respuestas del modelo</td><td>51</td></tr>
+<tr><td>Llamadas a herramientas</td><td>68</td></tr>
+<tr><td>Tokens de entrada (sin caché)</td><td>104</td></tr>
+<tr><td>Tokens de salida</td><td>63.578</td></tr>
+<tr><td>Tokens leídos de caché</td><td>5.099.777</td></tr>
+<tr><td>Tokens escritos en caché</td><td>96.918</td></tr>
+<tr><td>Aciertos de caché</td><td>98,1% de la entrada</td></tr>
+<tr><td>Velocidad de salida</td><td>107,3 tokens/s</td></tr>
+<tr><td>Costo total estimado</td><td><strong>US$2,7765</strong> (entrada US$0,0004, salida US$1,2716, lectura de caché US$1,0200, escritura de caché US$0,4846)</td></tr>
+</tbody>
+</table>
+<blockquote><p>El costo es un <strong>cálculo de Pi</strong> con los precios publicados del modelo, no la factura del proveedor. La lectura de caché es alta porque cada llamada vuelve a leer el contexto completo, y por eso casi todo el costo viene del caché, que es barato.</p></blockquote>
+<table>
+<thead><tr><th>Commit</th><th>Hora (UTC)</th><th>Desde el commit anterior (incluye tiempo humano)</th><th>Unidad de trabajo</th></tr></thead>
+<tbody>
+<tr><td><code>5dab9c5</code></td><td>02:42</td><td>—</td><td>chore: initialize repository</td></tr>
+<tr><td><code>1056392</code></td><td>02:44</td><td>1 min 56 s</td><td>chore: scaffold TypeScript and Vitest project</td></tr>
+<tr><td><code>9c5a998</code></td><td>02:45</td><td>49 s</td><td>feat: add Portfolio with allocation-based rebalance</td></tr>
+<tr><td><code>5daf64d</code></td><td>02:45</td><td>38 s</td><td>docs: explain rebalance approach and add runnable example</td></tr>
+<tr><td><code>5bc4a71</code></td><td>02:47</td><td>1 min 21 s</td><td>docs: share the LLM conversation used to build the solution</td></tr>
+<tr><td><code>fa3e618</code></td><td>03:10</td><td>23 min 57 s</td><td>fix: keep rebalance cash-neutral and reject conflicting Stock objects</td></tr>
+<tr><td><code>bf980f9</code></td><td>03:13</td><td>2 min 20 s</td><td>docs: write comments, test names and README in didactic Spanish</td></tr>
+</tbody>
+</table>
+</div>
+</div></article>
+</section>
+<aside class="panel" aria-labelledby="porque">
+<h2 id="porque">Por qué esta versión</h2>
+<p class="lead">Pone la conclusión arriba y deja el razonamiento a un clic.</p>
+<h3>A quién le sirve</h3><p>A quien revisa muchas postulaciones y decide en pocos segundos si sigue leyendo. Le basta la parte de arriba para saber qué hace la solución y cómo comprobarla.</p>
+<h3>Qué gana</h3><ul><li>Lo primero que se lee es el resultado: es la pirámide invertida de NN/g (conclusión, detalles, contexto).</li><li>Las primeras líneas, las que el patrón F lee con más atención, traen el resultado, el comando y la salida.</li><li>Cumple lo que GitHub Docs espera de un README: qué hace, por qué sirve y cómo empezar.</li><li>Ordena el resto al estilo Diátaxis: el README dirige y la explicación vive en otro archivo.</li></ul>
+<h3>Qué pierde</h3><ul><li>S5 pide entender el <em>proceso de pensamiento</em>. Aquí ese razonamiento queda fuera del README y depende de que el revisor haga clic.</li><li>No se ven la auditoría ni los casos borde, que son la mejor evidencia de criterio.</li><li>Requiere crear y mantener <code>docs/decisiones.md</code>: son dos archivos que pueden desalinearse.</li><li>El bloque de métricas pesa mucho al lado de un README tan corto.</li></ul>
+<h3>Cuándo elegirla</h3><p>Elígela si crees que la primera lectura es un filtro rápido y que la conversación técnica vendrá después, en la entrevista.</p>
+<h3>Fuentes</h3><p>Las direcciones se muestran como texto: cópialas si quieres abrirlas.</p><ul class="src"><li><strong>NN/g · Pirámide invertida: primero la conclusión, después los detalles y al final el contexto.</strong><span class="url">https://www.nngroup.com/articles/inverted-pyramid/</span></li><li><strong>NN/g · Patrón F: quien lee recorre las primeras líneas y luego baja en vertical, escaneando.</strong><span class="url">https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content-discovered/</span></li><li><strong>GitHub Docs · Un README explica qué hace el proyecto, por qué sirve y cómo empezar; la documentación larga va en otro lugar.</strong><span class="url">https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes</span></li><li><strong>Diátaxis · Separa tutoriales, guías prácticas, referencia y explicación; el README dirige a cada una.</strong><span class="url">https://diataxis.fr/</span></li></ul>
+</aside>
+</div>
+</main>
+</body>
+</html>

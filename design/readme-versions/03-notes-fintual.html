@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formato NOTES de Fintual + checklist del enunciado</title>
+<style>
+:root{--fg:#1f2328;--muted:#59636e;--border:#d1d9e0;--canvas:#f6f8fa;--link:#0969da;--page:#eef1f4;--accent:#ddf4ff;--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--page)}
+body{margin:0;font-size:16px;line-height:1.5}
+a{color:var(--link);text-underline-offset:2px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.page{max-width:1440px;margin:0 auto;padding:32px clamp(12px,3vw,40px) 48px}
+.board-head{margin:0 0 24px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin:0 0 4px}
+.board-head h1{font-size:28px;line-height:1.25;margin:0 0 8px;font-weight:600}
+.board-head p{margin:0;color:var(--muted);max-width:80ch}
+.layout{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.preview{flex:65 1 560px;min-width:0;max-width:100%}
+.panel{flex:35 1 320px;min-width:0;max-width:100%;background:#fff;border:1px solid var(--border);border-radius:6px;padding:24px}
+.file{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.file-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--canvas);border-bottom:1px solid var(--border);font-size:14px}
+.file-head strong{font-weight:600}
+.file-head span{color:var(--muted)}
+.md{padding:32px clamp(16px,3vw,40px);font-size:16px;line-height:1.5;word-wrap:break-word}
+.md>*:first-child{margin-top:0}
+.md h1,.md h2{font-weight:600;padding-bottom:.3em;border-bottom:1px solid var(--border);line-height:1.25}
+.md h1{font-size:2em;margin:0 0 16px}
+.md h2{font-size:1.5em;margin:24px 0 16px}
+.md h3{font-size:1.25em;font-weight:600;margin:24px 0 16px;line-height:1.25}
+.md p,.md ul,.md ol,.md table,.md pre,.md blockquote,.md details{margin:0 0 16px}
+.md ul,.md ol{padding-left:2em}
+.md li+li{margin-top:.25em}
+.md code{font-family:var(--mono);font-size:85%;padding:.2em .4em;background:#eceff2;border-radius:6px}
+.md pre{font-family:var(--mono);font-size:85%;line-height:1.45;background:var(--canvas);border-radius:6px;padding:16px;overflow:auto}
+.md pre code{padding:0;background:none;font-size:100%}
+.md table{border-collapse:collapse;display:block;width:max-content;max-width:100%;overflow:auto}
+.md th,.md td{border:1px solid var(--border);padding:6px 13px;vertical-align:top;text-align:left}
+.md th{font-weight:600}
+.md tr:nth-child(2n){background:var(--canvas)}
+.md blockquote{padding:0 1em;color:var(--muted);border-left:.25em solid var(--border)}
+.md details summary{cursor:pointer}
+.md .lnk{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.md .new{font-size:12px;font-weight:600;color:#7d4e00;background:#fff8c5;border:1px solid #d4a72c;border-radius:2em;padding:0 7px;margin-left:4px;white-space:nowrap}
+.md .callout{border:1px solid #54aeff;background:var(--accent);border-radius:6px;padding:12px 16px}
+.md .gen{border:1px dashed var(--border);border-radius:6px;padding:12px 16px 0}
+.md .gen-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.k{color:#cf222e}.s{color:#0a3069}.c{color:#59636e}.f{color:#8250df}.n{color:#0550ae}
+.panel h2{font-size:20px;margin:0 0 4px;font-weight:600}
+.panel .lead{color:var(--muted);margin:0 0 20px}
+.panel h3{font-size:15px;font-weight:600;margin:20px 0 6px;padding-top:16px;border-top:1px solid var(--border)}
+.panel h3:first-of-type{border-top:0;padding-top:0}
+.panel p,.panel ul{margin:0 0 8px;font-size:15px}
+.panel ul{padding-left:1.25em}
+.panel li+li{margin-top:6px}
+.panel .src li{margin-top:10px}
+.url{display:block;font-family:var(--mono);font-size:13px;color:var(--fg);background:var(--canvas);border-radius:4px;padding:2px 6px;margin-top:2px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:2em;padding:0 8px;border:1px solid var(--border);color:var(--muted);margin-left:6px}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="board-head"><p class="eyebrow">Versión 3 de 3 · Formato NOTES + checklist</p><h1>Formato NOTES de Fintual + checklist del enunciado</h1><p>Tres preguntas cortas (qué hice, qué no hice, qué haría con un día más), una tabla que une cada frase del enunciado con su archivo y su test, y la declaración del uso de LLM.</p></header>
+<div class="layout">
+<section class="preview" aria-label="Vista previa del README">
+<article class="file"><div class="file-head"><strong>README.md</strong><span>Vista previa · los enlaces a archivos no navegan aquí</span></div><div class="md">
+<h1>Kurone-ko Fintual Portfolio</h1>
+<p>Una clase <code>Portfolio</code> que te dice <strong>qué acciones vender y cuáles comprar</strong> para volver a la distribución que busca (por ejemplo 40% META y 60% AAPL). TypeScript + Vitest, como solución al desafío técnico de Fintual.</p>
+<pre><code>npm install
+npm test           <span class="c"># comportamiento, casos borde y validaciones</span>
+npm run typecheck  <span class="c"># TypeScript estricto</span>
+npm run example    <span class="c"># muestra el plan de rebalanceo del ejemplo 40/60</span></code></pre>
+<h2>Qué hice y por qué</h2>
+<ul>
+<li><strong>Balanceo por valor, no por cantidad de acciones.</strong> "40% META" es 40% de la plata: cada acción debe valer <code>peso × valor total</code>, y <code>meta − actual</code> dividido por el precio da cuántas acciones transar.</li>
+<li><strong>El precio vive en <code>Stock</code></strong> (<code>currentPrice()</code>), como pide el enunciado. <code>rebalance()</code> lo lee al ejecutarse, así que siempre usa el último precio.</li>
+<li><strong><code>rebalance()</code> solo propone órdenes</strong> y no modifica el portafolio: el enunciado pide <em>saber</em> qué vender y comprar.</li>
+<li><strong>Todo se valida al construir</strong>, así <code>rebalance()</code> no tiene que defenderse de datos inválidos.</li>
+<li><strong>Audité mi propia primera versión</strong> y corregí dos problemas: <code>minTradeValue</code> rompía la neutralidad de caja (lo saqué y agregué un test que prueba que lo vendido paga lo comprado), y dos objetos <code>Stock</code> distintos con el mismo símbolo podían leer precios distintos (ahora se rechazan).</li>
+<li><strong>Leí "APPL" como AAPL</strong>, el ticker real de Apple.</li>
+</ul>
+<pre><code><span class="k">const</span> meta = <span class="k">new</span> <span class="f">Stock</span>(<span class="s">"META"</span>, <span class="n">100</span>);
+<span class="k">const</span> aapl = <span class="k">new</span> <span class="f">Stock</span>(<span class="s">"AAPL"</span>, <span class="n">200</span>);
+
+<span class="k">const</span> portfolio = <span class="k">new</span> <span class="f">Portfolio</span>(
+  [{ stock: meta, shares: <span class="n">10</span> }, { stock: aapl, shares: <span class="n">5</span> }],
+  [{ stock: meta, weight: <span class="n">0.4</span> }, { stock: aapl, weight: <span class="n">0.6</span> }],
+);
+
+portfolio.<span class="f">rebalance</span>();
+<span class="c">// [ { symbol: "META", action: "SELL", shares: 2, value: 200 },</span>
+<span class="c">//   { symbol: "AAPL", action: "BUY",  shares: 1, value: 200 } ]</span></code></pre>
+<h2>Qué no hice a propósito</h2>
+<ul>
+<li><strong>Ejecutar órdenes.</strong> Broker, ejecuciones parciales, comisiones y liquidación son otra responsabilidad.</li>
+<li><strong>Acciones enteras.</strong> Se permiten fracciones para que la cuenta sea exacta.</li>
+<li><strong>Dinero decimal exacto.</strong> Uso <code>number</code> con tolerancia <code>1e-9</code>; alcanza para <em>proponer</em> un plan, no para un registro contable.</li>
+<li><strong>Varias monedas</strong>, y agregar o quitar posiciones después de crear el portafolio.</li>
+</ul>
+<h2>Qué haría con un día más</h2>
+<h3>1. Solo acciones enteras, con una regla para la plata que sobra</h3>
+<p>Redondear hacia abajo cada orden deja plata suelta y aleja el resultado de la meta. Calcularía las órdenes enteras y repartiría el remanente comprando, de a una acción, en la posición más lejos de su meta mientras alcance la plata. Lo probaría con dos propiedades: las compras nunca superan lo vendido, y ninguna posición queda más lejos de su meta que con la versión fraccionaria redondeada.</p>
+<h3>2. Monto mínimo por orden sin romper la neutralidad de caja</h3>
+<p>Es lo que saqué en la auditoría, ahora bien hecho: primero descartaría las ventas bajo el mínimo y después escalaría las compras a lo efectivamente vendido. El test de neutralidad de caja que ya existe pasaría a cubrir también este caso, más uno nuevo donde todas las órdenes quedan bajo el mínimo.</p>
+<h2>Trazabilidad del enunciado</h2>
+<p>Cada frase del enunciado, citada tal cual, con el archivo que la implementa y el test que la prueba.</p>
+<table>
+<thead><tr><th scope="col">Spec</th><th scope="col">Frase del enunciado (textual)</th><th scope="col">Dónde está</th><th scope="col">Qué lo prueba (<code>test/portfolio.test.ts</code>)</th></tr></thead>
+<tbody><tr><th scope="row">S1</th><td><q lang="en">Construct a simple Portfolio class that has a collection of Stocks.</q></td><td><code>src/portfolio.ts</code> · <code>Portfolio</code>, <code>Holding</code></td><td>solo propone órdenes: nunca modifica las posiciones</td></tr><tr><th scope="row">S2</th><td><q lang="en">Assume each Stock has a “Current Price” method that receives the last available price.</q></td><td><code>src/stock.ts</code> · <code>currentPrice()</code>, <code>updatePrice()</code></td><td>entrega el último precio disponible<br>usa el precio vigente al momento de llamar a rebalance</td></tr><tr><th scope="row">S3</th><td><q lang="en">Also, the Portfolio class has a collection of “allocated” Stocks that represents the distribution of the Stocks the Portfolio is aiming (i.e. 40% META, 60% APPL)</q></td><td><code>src/portfolio.ts</code> · <code>AllocationTarget</code>, validación del constructor</td><td>rechaza una distribución cuyos pesos no suman 100%<br>acepta pesos que suman 1 con ruido decimal (0.1 + 0.2 + 0.7)</td></tr><tr><th scope="row">S4</th><td><q lang="en">Provide a portfolio rebalance method to know which Stocks should be sold and which ones should be bought to have a balanced Portfolio based on the portfolio’s allocation.</q></td><td><code>src/portfolio.ts</code> · <code>rebalance()</code></td><td>vende la acción que sobra y compra la que falta (40% META, 60% AAPL)<br>vende completa una acción que se tiene pero no está en la distribución<br>compra desde cero una acción de la distribución que aún no se tiene<br>no necesita plata extra: lo vendido paga exactamente lo comprado</td></tr><tr><th scope="row">S5</th><td><q lang="en">Add documentation/comments to understand your thinking process and solution</q></td><td><code>README.md</code>, comentarios en <code>src/*.ts</code>, <code>odd/tasks/portfolio-rebalance.md</code></td><td>Sin test automático: se verifica leyendo. El ejemplo del README se reproduce con <code>npm run example</code>.</td></tr><tr><th scope="row">S6</th><td><q lang="en">Important: If you use LLMs that’s ok, but you must share the conversations.</q></td><td><code>docs/llm-conversations/</code> · transcript y <code>export.mjs</code></td><td>Sin test automático: el transcript está en el repositorio y lo genera <code>export.mjs</code>.</td></tr></tbody>
+</table>
+<h2>Uso de LLM</h2>
+<p>Usé un agente de código: yo definí requisitos, decisiones y criterios de aceptación, y validé el resultado con tests. La conversación completa está en <span class="lnk">docs/llm-conversations/2026-12-21-portfolio-rebalance.md</span>, generada con <span class="lnk">export.mjs</span>. Deja fuera el prompt de sistema y el contenido de la memoria.</p>
+<h3 id="metricas">Métricas de la sesión</h3>
+<div class="gen">
+<p class="gen-note">Bloque generado por <code>export.mjs --readme README.md</code>. Se conserva tal cual en las tres versiones.</p>
+<p>Se generan automáticamente con <code>export.mjs --readme README.md</code>. El detalle por prompt y por herramienta está al final del transcript.</p>
+<table>
+<thead><tr><th>Métrica</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Modelo</td><td>claude-opus-5-5</td></tr>
+<tr><td>Duración total de la sesión</td><td>36 min 30 s (incluye el tiempo humano de lectura y respuesta)</td></tr>
+<tr><td>Tiempo activo del modelo</td><td>9 min 53 s</td></tr>
+<tr><td>Prompts del usuario</td><td>3</td></tr>
+<tr><td>Respuestas del modelo</td><td>51</td></tr>
+<tr><td>Llamadas a herramientas</td><td>68</td></tr>
+<tr><td>Tokens de entrada (sin caché)</td><td>104</td></tr>
+<tr><td>Tokens de salida</td><td>63.578</td></tr>
+<tr><td>Tokens leídos de caché</td><td>5.099.777</td></tr>
+<tr><td>Tokens escritos en caché</td><td>96.918</td></tr>
+<tr><td>Aciertos de caché</td><td>98,1% de la entrada</td></tr>
+<tr><td>Velocidad de salida</td><td>107,3 tokens/s</td></tr>
+<tr><td>Costo total estimado</td><td><strong>US$2,7765</strong> (entrada US$0,0004, salida US$1,2716, lectura de caché US$1,0200, escritura de caché US$0,4846)</td></tr>
+</tbody>
+</table>
+<blockquote><p>El costo es un <strong>cálculo de Pi</strong> con los precios publicados del modelo, no la factura del proveedor. La lectura de caché es alta porque cada llamada vuelve a leer el contexto completo, y por eso casi todo el costo viene del caché, que es barato.</p></blockquote>
+<table>
+<thead><tr><th>Commit</th><th>Hora (UTC)</th><th>Desde el commit anterior (incluye tiempo humano)</th><th>Unidad de trabajo</th></tr></thead>
+<tbody>
+<tr><td><code>5dab9c5</code></td><td>02:42</td><td>—</td><td>chore: initialize repository</td></tr>
+<tr><td><code>1056392</code></td><td>02:44</td><td>1 min 56 s</td><td>chore: scaffold TypeScript and Vitest project</td></tr>
+<tr><td><code>9c5a998</code></td><td>02:45</td><td>49 s</td><td>feat: add Portfolio with allocation-based rebalance</td></tr>
+<tr><td><code>5daf64d</code></td><td>02:45</td><td>38 s</td><td>docs: explain rebalance approach and add runnable example</td></tr>
+<tr><td><code>5bc4a71</code></td><td>02:47</td><td>1 min 21 s</td><td>docs: share the LLM conversation used to build the solution</td></tr>
+<tr><td><code>fa3e618</code></td><td>03:10</td><td>23 min 57 s</td><td>fix: keep rebalance cash-neutral and reject conflicting Stock objects</td></tr>
+<tr><td><code>bf980f9</code></td><td>03:13</td><td>2 min 20 s</td><td>docs: write comments, test names and README in didactic Spanish</td></tr>
+</tbody>
+</table>
+</div>
+</div></article>
+</section>
+<aside class="panel" aria-labelledby="porque">
+<h2 id="porque">Por qué esta versión</h2>
+<p class="lead">Habla el formato que Fintual ya usa y le entrega al revisor una pauta lista.</p>
+<h3>A quién le sirve</h3><p>A quien evalúa con una pauta o scorecard y quiere marcar cada requisito sin buscarlo. También a quien conoce el formato NOTES de Fintual.</p>
+<h3>Qué gana</h3><ul><li>Usa las tres preguntas que Fintual pide en su repositorio público de entrevistas; ese texto también acepta agentes de IA si se dice y se comparten los transcripts.</li><li>Profundidad antes que amplitud: dos mejoras pensadas a fondo, con cómo se probarían, en vez de diez ideas sueltas.</li><li>La tabla de trazabilidad funciona como la scorecard que describe GitHub: cada requisito se revisa de forma objetiva y consistente.</li></ul>
+<h3>Qué pierde</h3><ul><li>El formato NOTES viene de otro desafío (backend/devops). Es una señal de cultura, no la rúbrica de este enunciado.</li><li>La tabla se puede leer como burocracia y duplica información que ya está en los tests.</li><li>Deja a la vista que S5 y S6 no tienen test automático. Es honesto, pero el revisor lo nota.</li><li>El razonamiento queda en viñetas: se pierde el hilo narrativo de la versión 2.</li></ul>
+<h3>Cuándo elegirla</h3><p>Elígela si quieres facilitar una evaluación objetiva y mostrar que conoces cómo revisa Fintual.</p>
+<h3>Fuentes</h3><p>Las direcciones se muestran como texto: cópialas si quieres abrirlas.</p><ul class="src"><li><strong>Repositorio público de entrevistas de Fintual (otro desafío, de backend/devops: es evidencia análoga, no la rúbrica de este). Textual: <q lang="en">Depth beats breadth. Pick 2–3 things and go deep rather than touching ten things shallowly. Write a short NOTES.md covering: What you did and why. What you deliberately didn't do. What you'd do next if you had another day.</q> · <q lang="en">AI agents are fine — say so in NOTES.md and include chat transcripts.</q> · <q lang="en">We're looking at signal, not hours.</q></strong><span class="url">https://github.com/fintual-oss/backend-devops-interview</span></li><li><strong>GitHub Blog · Su proceso de take-home usa una pauta de evaluación (scorecard) clara para evaluar cada entrega de forma objetiva y consistente.</strong><span class="url">https://github.blog/developer-skills/career-growth/how-github-does-take-home-technical-interviews/</span></li><li><strong>El enunciado del desafío</strong> pide <q lang="en">documentation/comments to understand your thinking process and solution</q>.<span class="url">odd/tasks/portfolio-rebalance.md · S5</span></li></ul>
+</aside>
+</div>
+</main>
+</body>
+</html>

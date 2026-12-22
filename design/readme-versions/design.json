@@ -1,0 +1,35 @@
+{
+  "title": "Versiones del README",
+  "brief": "Estructura del repositorio y tres versiones del README del desafío Portfolio de Fintual, cada una con su vista previa al estilo GitHub y un panel que explica, con fuentes públicas, a quién sirve, qué gana y qué pierde. La versión que elijas reemplazará README.md manteniendo el bloque de métricas.",
+  "feature": "odd/tasks/portfolio-rebalance.md",
+  "artboards": [
+    {
+      "file": "00-estructura.html",
+      "title": "Estructura",
+      "tradeoff": "Muestra el mapa del repositorio y qué sección tiene cada versión; no es un README, solo sirve para comparar",
+      "width": 1440,
+      "height": 1680
+    },
+    {
+      "file": "01-piramide-invertida.html",
+      "title": "Revisor en 2 minutos",
+      "tradeoff": "Se entiende y se ejecuta en dos minutos; el razonamiento que pide S5 queda fuera del README, a un clic en un archivo nuevo",
+      "width": 1440,
+      "height": 3500
+    },
+    {
+      "file": "02-narrativa.html",
+      "title": "Narrativa del razonamiento",
+      "tradeoff": "Muestra el criterio y la auditoría en orden; es la más larga y cómo ejecutarlo queda al final",
+      "width": 1440,
+      "height": 4880
+    },
+    {
+      "file": "03-notes-fintual.html",
+      "title": "Formato NOTES de Fintual + checklist del enunciado",
+      "tradeoff": "Fácil de evaluar con una pauta y con el formato que Fintual usa en otro desafío; puede leerse burocrática y deja a la vista que S5 y S6 no tienen test",
+      "width": 1440,
+      "height": 4480
+    }
+  ]
+}
