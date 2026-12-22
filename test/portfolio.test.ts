@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { Portfolio, type RebalanceOrder } from "../src/portfolio";
 import { Stock } from "../src/stock";
 
+const sum = (orders: RebalanceOrder[]) => orders.reduce((total, order) => total + order.value, 0);
+
 /** Compact view of an order so assertions read like a trade ticket. */
 const ticket = (order: RebalanceOrder) => ({
   symbol: order.symbol,
@@ -157,26 +159,32 @@ describe("Portfolio.rebalance", () => {
     expect(portfolio.rebalance()).toEqual([]);
   });
 
-  it("skips trades smaller than minTradeValue", () => {
-    const meta = new Stock("META", 100);
-    const aapl = new Stock("AAPL", 100);
-    // 51/49 split of 10,000 -> each side is 100 away from its 50% target.
+  it("is cash-neutral: the money from the sells pays exactly for the buys", () => {
+    // Odd prices and a mix of sell-all, partial and brand-new positions.
+    const meta = new Stock("META", 312.47);
+    const aapl = new Stock("AAPL", 189.91);
+    const tsla = new Stock("TSLA", 251.05);
+    const nvda = new Stock("NVDA", 131.38);
     const portfolio = new Portfolio(
       [
-        { stock: meta, shares: 51 },
-        { stock: aapl, shares: 49 },
+        { stock: meta, shares: 3.5 },
+        { stock: aapl, shares: 7 },
+        { stock: tsla, shares: 2 },
       ],
       [
-        { stock: meta, weight: 0.5 },
-        { stock: aapl, weight: 0.5 },
+        { stock: meta, weight: 0.1 },
+        { stock: aapl, weight: 0.15 },
+        { stock: nvda, weight: 0.75 },
       ],
     );
+    const before = portfolio.totalValue();
+    const orders = portfolio.rebalance();
 
-    expect(portfolio.rebalance({ minTradeValue: 150 })).toEqual([]);
-    expect(portfolio.rebalance({ minTradeValue: 100 }).map(ticket)).toEqual([
-      { symbol: "META", action: "SELL", shares: 1, value: 100 },
-      { symbol: "AAPL", action: "BUY", shares: 1, value: 100 },
-    ]);
+    const sold = sum(orders.filter((o) => o.action === "SELL"));
+    const bought = sum(orders.filter((o) => o.action === "BUY"));
+    expect(sold).toBeGreaterThan(0);
+    expect(bought).toBeCloseTo(sold, 9);
+    expect(portfolio.totalValue()).toBe(before);
   });
 
   it("only proposes orders and never changes the holdings", () => {
@@ -204,6 +212,16 @@ describe("Portfolio.rebalance", () => {
 });
 
 describe("Portfolio validation", () => {
+  it("rejects two different Stock objects for the same symbol, because each could carry another price", () => {
+    const heldMeta = new Stock("META", 100);
+    const otherMeta = new Stock("META", 120);
+    expect(
+      () => new Portfolio([{ stock: heldMeta, shares: 1 }], [{ stock: otherMeta, weight: 1 }]),
+    ).toThrow(
+      "META appears as two different Stock objects. Holdings and allocation must share the same Stock so they read the same price.",
+    );
+  });
+
   const meta = new Stock("META", 100);
   const aapl = new Stock("AAPL", 200);
 
@@ -276,10 +294,4 @@ describe("Portfolio validation", () => {
     );
   });
 
-  it("rejects a negative minTradeValue", () => {
-    const portfolio = new Portfolio([], [{ stock: meta, weight: 1 }]);
-    expect(() => portfolio.rebalance({ minTradeValue: -1 })).toThrow(
-      "minTradeValue must be a non-negative finite number, got -1.",
-    );
-  });
 });

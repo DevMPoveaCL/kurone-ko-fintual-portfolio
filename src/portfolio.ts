@@ -27,15 +27,6 @@ export interface RebalanceOrder {
   value: number;
 }
 
-export interface RebalanceOptions {
-  /**
-   * Trades worth less than this amount are skipped. Real brokers charge fees
-   * or have minimum order sizes, so moving a few cents is not worth it.
-   * Defaults to 0 (every non-zero difference produces an order).
-   */
-  minTradeValue?: number;
-}
-
 /**
  * Floating point arithmetic is not exact (0.1 + 0.2 !== 0.3), so the sum of
  * the weights and the trade values are compared with a small tolerance.
@@ -86,13 +77,19 @@ export class Portfolio {
     let totalWeight = 0;
     for (const target of allocation) {
       const { symbol } = target.stock;
-      if (!(target.weight >= 0 && target.weight <= 1)) {
+      if (!Number.isFinite(target.weight) || target.weight < 0 || target.weight > 1) {
         throw new RangeError(
           `Invalid weight for ${symbol}: ${target.weight}. Weights must be between 0 and 1.`,
         );
       }
       if (this.allocation.has(symbol)) {
         throw new Error(`Duplicate allocation for ${symbol}.`);
+      }
+      const held = this.positions.get(symbol);
+      if (held !== undefined && held.stock !== target.stock) {
+        throw new Error(
+          `${symbol} appears as two different Stock objects. Holdings and allocation must share the same Stock so they read the same price.`,
+        );
       }
       this.allocation.set(symbol, { stock: target.stock, weight: target.weight });
       totalWeight += target.weight;
@@ -135,27 +132,21 @@ export class Portfolio {
    * // [{ symbol: "META", action: "SELL", shares: 2, value: 200 },
    * //  { symbol: "AAPL", action: "BUY",  shares: 1, value: 200 }]
    */
-  rebalance(options: RebalanceOptions = {}): RebalanceOrder[] {
-    const minTradeValue = options.minTradeValue ?? 0;
-    if (!Number.isFinite(minTradeValue) || minTradeValue < 0) {
-      throw new RangeError(
-        `minTradeValue must be a non-negative finite number, got ${minTradeValue}.`,
-      );
-    }
-
+  rebalance(): RebalanceOrder[] {
     const total = this.totalValue();
     const sells: RebalanceOrder[] = [];
     const buys: RebalanceOrder[] = [];
 
-    // Every symbol that is either held or targeted. Holdings first, then new
+    // Every Stock that is either held or targeted. Holdings first, then new
     // allocations, so the output order is stable and easy to predict.
-    const symbols = new Set([...this.positions.keys(), ...this.allocation.keys()]);
+    const stocks = new Map<string, Stock>();
+    for (const { stock } of [...this.positions.values(), ...this.allocation.values()]) {
+      stocks.set(stock.symbol, stock);
+    }
 
-    for (const symbol of symbols) {
+    for (const [symbol, stock] of stocks) {
       const holding = this.positions.get(symbol);
       const target = this.allocation.get(symbol);
-      // At least one of the two exists because the symbol came from them.
-      const stock = (holding?.stock ?? target?.stock) as Stock;
       const price = stock.currentPrice();
 
       const currentValue = (holding?.shares ?? 0) * price;
@@ -163,8 +154,8 @@ export class Portfolio {
       const difference = targetValue - currentValue;
       const value = Math.abs(difference);
 
-      // Already on target (within rounding noise) or too small to bother.
-      if (value <= EPSILON || value < minTradeValue) continue;
+      // Already on target (within rounding noise).
+      if (value <= EPSILON) continue;
 
       // Liquidating a position sells exactly the shares held, instead of a
       // value / price division that could leave a tiny rounding remainder.
@@ -175,7 +166,11 @@ export class Portfolio {
         shares: sellsEverything ? holding.shares : value / price,
         value,
       };
-      (order.action === "SELL" ? sells : buys).push(order);
+      if (order.action === "SELL") {
+        sells.push(order);
+      } else {
+        buys.push(order);
+      }
     }
 
     return [...sells, ...buys];

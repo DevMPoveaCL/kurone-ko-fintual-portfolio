@@ -6,7 +6,7 @@ Written in TypeScript and tested with Vitest, as a solution to the Fintual techn
 
 ```bash
 npm install
-npm test           # 26 tests
+npm test           # behavior, edge cases and validation
 npm run typecheck  # strict TypeScript
 npm run example    # prints the rebalance plan for the 40/60 example
 ```
@@ -71,12 +71,12 @@ The challenge asks to *know* what to buy and sell. Executing trades is a differe
 | Allocated stock not held yet | Bought from scratch |
 | Portfolio already balanced | Empty list |
 | Empty portfolio (total value 0) | Empty list, because there is no money to distribute |
-| Tiny differences | `rebalance({ minTradeValue })` skips trades below a threshold (fees make them not worth it) |
+| Two different `Stock` objects with the same symbol | Rejected, because each could carry its own price |
 | Weights that do not add up to 100% | Rejected when the portfolio is built |
 | Weight outside 0..1, negative or non-finite shares or prices, duplicate symbols | Rejected with a descriptive error |
 | Floating point noise (`0.1 + 0.2 + 0.7`) | Compared with a `1e-9` tolerance |
 
-Sells are listed before buys, because in practice the sells free the cash the buys need.
+The plan is cash-neutral (tested): the money sold equals the money bought. Sells are listed before buys, because in practice the sells free the cash the buys need.
 </details>
 
 ## Assumptions

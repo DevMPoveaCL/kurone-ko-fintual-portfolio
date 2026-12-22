@@ -1,5 +1,5 @@
 // Runnable walkthrough of the challenge's example: npm run example
-import { Portfolio } from "../src/portfolio";
+import { Portfolio, type RebalanceOrder } from "../src/portfolio";
 import { Stock } from "../src/stock";
 
 const meta = new Stock("META", 100);
@@ -16,10 +16,16 @@ const portfolio = new Portfolio(
   ],
 );
 
+/** Rounds for display only; the plan itself keeps full precision. */
+const show = (orders: RebalanceOrder[]) =>
+  console.table(
+    orders.map((o) => ({ ...o, shares: Number(o.shares.toFixed(4)), value: Number(o.value.toFixed(2)) })),
+  );
+
 console.log(`Total value: ${portfolio.totalValue()}`);
-console.table(portfolio.rebalance());
+show(portfolio.rebalance());
 
 // Prices move, so the same portfolio needs a different plan.
 meta.updatePrice(150);
 console.log(`\nMETA moves to 150 -> total value: ${portfolio.totalValue()}`);
-console.table(portfolio.rebalance());
+show(portfolio.rebalance());
