@@ -1,30 +1,30 @@
 # Kurone-ko Fintual Portfolio
 
-A `Portfolio` class that tells you **which stocks to sell and which to buy** so its holdings match a target allocation (for example 40% META, 60% AAPL).
+Una clase `Portfolio` que te dice **qué acciones vender y cuáles comprar** para que el portafolio quede con la distribución que busca (por ejemplo 40% META y 60% AAPL).
 
-Written in TypeScript and tested with Vitest, as a solution to the Fintual technical challenge.
+Está hecha en TypeScript y probada con Vitest, como solución al desafío técnico de Fintual.
 
 ```bash
 npm install
-npm test           # behavior, edge cases and validation
-npm run typecheck  # strict TypeScript
-npm run example    # prints the rebalance plan for the 40/60 example
+npm test           # comportamiento, casos borde y validaciones
+npm run typecheck  # TypeScript estricto
+npm run example    # muestra el plan de rebalanceo del ejemplo 40/60
 ```
 
-## The idea in one sentence
+## La idea en una frase
 
-A portfolio is balanced when **each stock is worth `weight × total value`**. Rebalancing means computing how far each stock is from that target and turning the difference into a trade.
+Un portafolio está balanceado cuando **cada acción vale `peso × valor total`**. Rebalancear es calcular cuánto le falta o le sobra a cada acción y convertir esa diferencia en una orden.
 
-## How it works
+## Cómo funciona
 
-For each stock that is held **or** targeted:
+Para cada acción que se tiene **o** que se busca tener:
 
-| Step | Formula | 40% META / 60% AAPL, holding 10 META @100 and 5 AAPL @200 |
+| Paso | Fórmula | 40% META / 60% AAPL, con 10 META a 100 y 5 AAPL a 200 |
 | --- | --- | --- |
-| Total value | `Σ shares × currentPrice()` | 1000 + 1000 = **2000** |
-| Target value | `weight × total` | META 800, AAPL 1200 |
-| Difference | `target − current` | META −200, AAPL +200 |
-| Order | sign → SELL/BUY, `abs(diff) / price` → shares | **SELL 2 META**, **BUY 1 AAPL** |
+| Valor total | `Σ acciones × currentPrice()` | 1000 + 1000 = **2000** |
+| Valor meta | `peso × total` | META 800, AAPL 1200 |
+| Diferencia | `meta − actual` | META −200, AAPL +200 |
+| Orden | signo → SELL/BUY; `abs(diferencia) / precio` → acciones | **vender 2 META**, **comprar 1 AAPL** |
 
 ```ts
 const meta = new Stock("META", 100);
@@ -40,69 +40,86 @@ portfolio.rebalance();
 //   { symbol: "AAPL", action: "BUY",  shares: 1, value: 200 } ]
 ```
 
-The money from the sells equals the money needed for the buys, so the plan neither needs extra cash nor leaves any over.
+La plata de las ventas paga exactamente las compras: el plan no necesita plata extra ni deja plata suelta. Hay un test que lo verifica.
 
-## Design decisions
+## Decisiones de diseño
 
 <details>
-<summary><strong>Why balance by value and not by shares</strong></summary>
+<summary><strong>Por qué se balancea por valor y no por cantidad de acciones</strong></summary>
 
-"40% META" means 40% of the money, not 40% of the share count. One AAPL share and one META share have different prices, so counting shares would give the wrong distribution.
+"40% META" significa 40% de la plata, no 40% de las acciones. Una acción de AAPL y una de META tienen precios distintos, así que contar acciones daría una distribución equivocada.
 </details>
 
 <details>
-<summary><strong>Why <code>Stock</code> owns its price</strong></summary>
+<summary><strong>Por qué el precio vive en <code>Stock</code></strong></summary>
 
-The challenge describes a `Stock` with a "Current Price" method. Keeping the last price inside `Stock` (`currentPrice()`, `updatePrice()`) means the portfolio never needs to know where prices come from. Every portfolio that holds the same stock sees the same market price. `rebalance()` reads prices when it runs, so the plan always uses the latest price (there is a test for this).
+El enunciado describe una `Stock` con un método "Current Price". Si el último precio vive en la `Stock` (`currentPrice()`, `updatePrice()`), el portafolio no necesita saber de dónde vienen los precios, y todos los portafolios que tienen la misma acción ven el mismo precio. `rebalance()` lee los precios al momento de ejecutarse, así que el plan siempre usa el último precio (hay un test para esto).
 </details>
 
 <details>
-<summary><strong>Why <code>rebalance()</code> only proposes orders</strong></summary>
+<summary><strong>Por qué <code>rebalance()</code> solo propone órdenes</strong></summary>
 
-The challenge asks to *know* what to buy and sell. Executing trades is a different responsibility: broker calls, partial fills, fees and settlement. `rebalance()` is a pure query that leaves the holdings untouched, so it is safe to call as often as you like (also covered by a test).
+El enunciado pide *saber* qué vender y qué comprar. Ejecutar las órdenes es otra responsabilidad: broker, ejecuciones parciales, comisiones y liquidación. `rebalance()` es una consulta pura que no modifica el portafolio, así que se puede llamar cuantas veces se quiera (también tiene test).
 </details>
 
 <details>
-<summary><strong>Edge cases and how they are handled</strong></summary>
+<summary><strong>Casos borde y cómo se manejan</strong></summary>
 
-| Situation | Behavior |
+| Situación | Comportamiento |
 | --- | --- |
-| Held stock not in the allocation | Target is 0%, so every share is sold |
-| Allocated stock not held yet | Bought from scratch |
-| Portfolio already balanced | Empty list |
-| Empty portfolio (total value 0) | Empty list, because there is no money to distribute |
-| Two different `Stock` objects with the same symbol | Rejected, because each could carry its own price |
-| Weights that do not add up to 100% | Rejected when the portfolio is built |
-| Weight outside 0..1, negative or non-finite shares or prices, duplicate symbols | Rejected with a descriptive error |
-| Floating point noise (`0.1 + 0.2 + 0.7`) | Compared with a `1e-9` tolerance |
+| Acción que se tiene pero no está en la distribución | Su meta es 0%: se venden todas sus acciones |
+| Acción de la distribución que aún no se tiene | Se compra desde cero |
+| Portafolio ya balanceado | Lista vacía |
+| Portafolio vacío (valor total 0) | Lista vacía: no hay plata que repartir |
+| Pesos que no suman 100% | Se rechazan al construir el portafolio |
+| Peso fuera de 0..1, acciones o precios negativos o no finitos, símbolos repetidos | Se rechazan con un error descriptivo |
+| Dos objetos `Stock` distintos con el mismo símbolo | Se rechazan, porque cada uno podría tener su propio precio |
+| Ruido decimal (`0.1 + 0.2 + 0.7`) | Se compara con tolerancia `1e-9` |
 
-The plan is cash-neutral (tested): the money sold equals the money bought. Sells are listed before buys, because in practice the sells free the cash the buys need.
+Las ventas aparecen antes que las compras, porque en la práctica las ventas liberan la plata que necesitan las compras.
 </details>
 
-## Assumptions
+## Supuestos
 
-- **Fractional shares are allowed.** Fintual-style apps buy fractions, and that keeps the math exact. With whole shares only, you would round the share counts and keep the leftover as cash, which deserves its own rule.
-- **Weights are fractions** (`0.4` = 40%) and must add up to 1.
-- **Prices are in one currency.** There is no FX conversion.
-- **Plain `number`s are used for money.** For a production ledger I would use integer cents or a decimal library. For a rebalance *proposal* a `1e-9` tolerance is enough and keeps the code readable.
+- **Se permiten fracciones de acción.** Así la cuenta es exacta. Con acciones enteras habría que redondear y decidir qué hacer con la plata que sobra, y eso merece su propia regla.
+- **Los pesos son fracciones** (`0.4` = 40%) y deben sumar 1.
+- **Todos los precios están en una sola moneda.** No hay conversión de divisas.
+- **La plata se representa con `number`.** Para un registro contable real usaría centavos enteros o una librería decimal. Para *proponer* un rebalanceo, una tolerancia de `1e-9` alcanza y mantiene el código legible.
+- **Nota sobre el enunciado:** dice "APPL", pero el ticker real de Apple es **AAPL**. Uso AAPL.
 
-## Project structure
+## Extensiones posibles (fuera de alcance a propósito)
+
+- **Monto mínimo por orden** para no mover centavos por comisiones. Ojo: si solo se saltan ventas chicas, las compras podrían necesitar plata que el plan no genera. Habría que ajustar las compras a lo efectivamente vendido.
+- **Solo acciones enteras**, con una regla para la plata que sobra.
+- **Agregar o quitar posiciones** después de crear el portafolio. Hoy se definen al construirlo.
+
+## Estructura del proyecto
 
 ```
-src/stock.ts          Stock: symbol + last available price
-src/portfolio.ts      Portfolio: holdings, allocation, totalValue(), rebalance()
-test/portfolio.test.ts Behavior, edge cases and validation errors
-examples/rebalance.ts Runnable walkthrough of the challenge example
-odd/tasks/            Work tracking: specs quoted from the challenge, tasks and log
-docs/llm-conversations/ The full LLM conversation used to build this
+src/stock.ts              Stock: símbolo + último precio disponible
+src/portfolio.ts          Portfolio: posiciones, distribución, totalValue(), rebalance()
+test/portfolio.test.ts    Comportamiento, casos borde y validaciones
+examples/rebalance.ts     El ejemplo del enunciado, ejecutable
+odd/tasks/                Seguimiento del trabajo: specs citadas del enunciado, tareas y bitácora
+docs/llm-conversations/   La conversación completa con el LLM, con sus métricas
 ```
 
-## How this was built (and the LLM conversation)
+## Cómo se construyó (y la conversación con el LLM)
 
-I build with an AI-native workflow: I direct a coding agent with requirements, decisions and acceptance criteria, and I validate the result with tests. The challenge allows LLMs as long as the conversations are shared, so the complete session is in [`docs/llm-conversations/`](docs/llm-conversations/). The transcript was produced from the raw agent session with [`export.mjs`](docs/llm-conversations/export.mjs). It keeps the prompts, replies, decisions and every tool call, and it leaves out the system prompt and the memory payloads, which hold unrelated personal data.
+Trabajo con un flujo AI-native: dirijo un agente de código con requisitos, decisiones y criterios de aceptación, y valido el resultado con tests. El enunciado permite usar LLMs siempre que se compartan las conversaciones, así que la sesión completa está en [`docs/llm-conversations/`](docs/llm-conversations/).
 
-The work followed this order:
+El transcript se genera desde la sesión original del agente con [`export.mjs`](docs/llm-conversations/export.mjs). Conserva los prompts, las respuestas, las decisiones y cada herramienta usada. Deja fuera el prompt de sistema y el contenido de la memoria, que trae datos personales de otros proyectos.
 
-1. Quote the challenge verbatim as specs (`odd/tasks/portfolio-rebalance.md`).
-2. Write failing tests first (RED), then the implementation (GREEN).
-3. Document the reasoning in the code and in this README.
+El orden de trabajo fue:
+
+1. Citar el enunciado textual como specs (`odd/tasks/portfolio-rebalance.md`).
+2. Escribir primero los tests y verlos fallar, y después la implementación hasta que pasen.
+3. Documentar el razonamiento en el código y en este README.
+4. Auditar el resultado como lo haría un revisor y corregir lo inconsistente (ver la bitácora `L6` en el documento de tareas).
+
+### Métricas de la sesión
+
+Se generan automáticamente con `export.mjs --readme README.md`. El detalle por prompt y por herramienta está al final del transcript.
+
+<!-- session-metrics:start -->
+<!-- session-metrics:end -->

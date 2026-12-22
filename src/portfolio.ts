@@ -1,14 +1,14 @@
 import { Stock } from "./stock";
 
-/** How many shares of a Stock the portfolio currently owns. */
+/** Cuántas acciones de una Stock tiene hoy el portafolio. */
 export interface Holding {
   stock: Stock;
   shares: number;
 }
 
 /**
- * Target share of the portfolio's total value for one Stock, as a fraction:
- * 0.4 means 40%. All the weights of a portfolio must add up to 1.
+ * Qué parte del valor total debería tener una Stock, como fracción:
+ * 0.4 significa 40%. Los pesos de un portafolio deben sumar 1 (100%).
  */
 export interface AllocationTarget {
   stock: Stock;
@@ -16,9 +16,9 @@ export interface AllocationTarget {
 }
 
 /**
- * One trade proposed by `rebalance()`.
- * - `shares`: how many shares to trade, always positive (fractional allowed).
- * - `value`: money moved by the trade at the current price, always positive.
+ * Una orden propuesta por `rebalance()`.
+ * - `shares`: cuántas acciones transar, siempre positivo (se permiten fracciones).
+ * - `value`: cuánta plata mueve la orden al precio actual, siempre positivo.
  */
 export interface RebalanceOrder {
   symbol: string;
@@ -28,32 +28,36 @@ export interface RebalanceOrder {
 }
 
 /**
- * Floating point arithmetic is not exact (0.1 + 0.2 !== 0.3), so the sum of
- * the weights and the trade values are compared with a small tolerance.
+ * Los decimales en computación no son exactos (0.1 + 0.2 !== 0.3). Por eso la
+ * suma de pesos y los montos se comparan con una tolerancia mínima.
  */
 const EPSILON = 1e-9;
 
 /**
- * A collection of stock holdings plus the allocation it is aiming for.
+ * Un portafolio: las acciones que tiene (holdings) y la distribución que busca
+ * (allocation, por ejemplo 40% META y 60% AAPL).
  *
- * Thinking process:
- * 1. "Balanced" is defined in money, not in shares: each Stock should be worth
- *    `weight * totalValue`, where totalValue = Σ shares × currentPrice.
- * 2. For each Stock, `target value - current value` tells the direction:
- *    positive means BUY, negative means SELL, and dividing by the price turns
- *    money into shares.
- * 3. Selling and buying the same total value keeps the portfolio's value the
- *    same, so the plan needs no extra cash and leaves none over.
+ * Idea central del rebalanceo, en 3 pasos:
+ * 1. "Balanceado" se mide en plata, no en cantidad de acciones: cada Stock debe
+ *    valer `peso × valor total`, con valor total = Σ acciones × precio actual.
+ * 2. Para cada Stock, `valor meta − valor actual` dice qué hacer:
+ *    positivo = comprar (BUY), negativo = vender (SELL). Dividir por el precio
+ *    convierte esa plata en cantidad de acciones.
+ * 3. Lo que se vende es exactamente lo que se compra: el plan no necesita plata
+ *    extra ni deja plata suelta.
  *
- * `rebalance()` only *proposes* the orders. It does not change the holdings,
- * because executing trades (broker calls, partial fills, fees) is a
- * different responsibility.
+ * `rebalance()` solo *propone* las órdenes y no modifica el portafolio, porque
+ * ejecutarlas (broker, ejecuciones parciales, comisiones) es otra responsabilidad.
  */
 export class Portfolio {
-  /** Keyed by symbol so each Stock appears at most once. */
+  /** Indexados por símbolo, para que cada Stock aparezca una sola vez. */
   private readonly positions = new Map<string, Holding>();
   private readonly allocation = new Map<string, AllocationTarget>();
 
+  /**
+   * Valida todo al construir: si el portafolio existe, es consistente.
+   * Así `rebalance()` nunca tiene que defenderse de datos inválidos.
+   */
   constructor(holdings: Holding[], allocation: AllocationTarget[]) {
     for (const holding of holdings) {
       const { symbol } = holding.stock;
@@ -68,8 +72,8 @@ export class Portfolio {
       this.positions.set(symbol, { stock: holding.stock, shares: holding.shares });
     }
 
-    // An empty allocation cannot add up to 100%, and "sell everything" is
-    // better expressed explicitly than by accident.
+    // Una distribución vacía no puede sumar 100%. Si la intención es "vender
+    // todo", mejor que se exprese explícitamente y no por accidente.
     if (allocation.length === 0) {
       throw new Error("Allocation must contain at least one stock.");
     }
@@ -85,6 +89,8 @@ export class Portfolio {
       if (this.allocation.has(symbol)) {
         throw new Error(`Duplicate allocation for ${symbol}.`);
       }
+      // Dos objetos META distintos podrían tener precios distintos, y el plan
+      // dependería de cuál se leyó. Se exige que sea el mismo objeto.
       const held = this.positions.get(symbol);
       if (held !== undefined && held.stock !== target.stock) {
         throw new Error(
@@ -100,7 +106,7 @@ export class Portfolio {
     }
   }
 
-  /** Market value of everything the portfolio holds, at current prices. */
+  /** Valor de mercado de todo lo que tiene el portafolio, a precios actuales. */
   totalValue(): number {
     let total = 0;
     for (const { stock, shares } of this.positions.values()) {
@@ -109,7 +115,7 @@ export class Portfolio {
     return total;
   }
 
-  /** Read-only snapshot of the holdings, in the order they were given. */
+  /** Copia de solo lectura de las posiciones, en el orden en que se entregaron. */
   holdings(): { symbol: string; shares: number }[] {
     return [...this.positions.values()].map(({ stock, shares }) => ({
       symbol: stock.symbol,
@@ -118,16 +124,17 @@ export class Portfolio {
   }
 
   /**
-   * Lists which Stocks to sell and which to buy so that the value of each
-   * Stock matches its allocation weight.
+   * Dice qué Stocks vender y cuáles comprar para que cada una valga lo que
+   * indica su peso en la distribución.
    *
-   * - Held stocks that are not in the allocation have a target of 0, so they
-   *   are sold completely.
-   * - Allocated stocks that are not held yet are bought from scratch.
-   * - Sells come first: in practice selling frees the cash the buys need.
+   * - Una Stock que se tiene pero no está en la distribución tiene meta 0:
+   *   se vende completa.
+   * - Una Stock de la distribución que aún no se tiene se compra desde cero.
+   * - Las ventas van primero, porque en la práctica liberan la plata que
+   *   necesitan las compras.
    *
    * @example
-   * // 40% META / 60% AAPL, holding 10 META @100 and 5 AAPL @200 (total 2000)
+   * // 40% META / 60% AAPL, con 10 META a 100 y 5 AAPL a 200 (total 2000)
    * portfolio.rebalance();
    * // [{ symbol: "META", action: "SELL", shares: 2, value: 200 },
    * //  { symbol: "AAPL", action: "BUY",  shares: 1, value: 200 }]
@@ -137,8 +144,8 @@ export class Portfolio {
     const sells: RebalanceOrder[] = [];
     const buys: RebalanceOrder[] = [];
 
-    // Every Stock that is either held or targeted. Holdings first, then new
-    // allocations, so the output order is stable and easy to predict.
+    // Todas las Stocks que se tienen o se buscan tener. Primero las que se
+    // tienen y luego las nuevas, para que el orden del resultado sea predecible.
     const stocks = new Map<string, Stock>();
     for (const { stock } of [...this.positions.values(), ...this.allocation.values()]) {
       stocks.set(stock.symbol, stock);
@@ -154,11 +161,11 @@ export class Portfolio {
       const difference = targetValue - currentValue;
       const value = Math.abs(difference);
 
-      // Already on target (within rounding noise).
+      // Ya está en su meta (salvo ruido de redondeo): no hay nada que hacer.
       if (value <= EPSILON) continue;
 
-      // Liquidating a position sells exactly the shares held, instead of a
-      // value / price division that could leave a tiny rounding remainder.
+      // Si hay que salir completo de una posición, se venden exactamente las
+      // acciones que hay, en vez de dividir monto / precio y arrastrar decimales.
       const sellsEverything = targetValue === 0 && holding !== undefined;
       const order: RebalanceOrder = {
         symbol,
